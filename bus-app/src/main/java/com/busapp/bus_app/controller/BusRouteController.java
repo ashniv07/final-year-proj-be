@@ -5,6 +5,8 @@ import com.busapp.bus_app.service.BusRouteService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 import java.util.Optional;
 @CrossOrigin(origins = "*")
 @RestController
@@ -36,5 +38,9 @@ public class BusRouteController {
     @GetMapping("/test")
     public String testEndpoint() {
         return "Bus Route API is working! Current time: " + java.time.LocalDateTime.now();
+    }
+    @GetMapping("/buses-by-stop")
+    public List<String> getBusesByStop(@RequestParam String stop) {
+        return busRouteService.getBusNumbersByStop(stop);
     }
 }

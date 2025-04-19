@@ -5,9 +5,9 @@ import com.busapp.bus_app.model.Ticket;
 import com.busapp.bus_app.repository.SeatCountRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import java.time.LocalDateTime;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class SeatCountService {
@@ -17,33 +17,40 @@ public class SeatCountService {
 
     public SeatCount generateTicket(String busNo, String source, String destination) {
         Optional<SeatCount> seatData = seatCountRepository.findByBusNo(busNo);
-
+        SeatCount seatCount;
+    
         if (seatData.isPresent()) {
-            SeatCount seatCount = seatData.get();
-            
-            // Generate a new ticket
-            Ticket newTicket = new Ticket();
-            newTicket.setTicketId(UUID.randomUUID().toString());
-            newTicket.setBusNo(busNo);
-            newTicket.setSource(source);
-            newTicket.setDestination(destination);
-            newTicket.setIssuedAt(LocalDateTime.now());
-
-            // Update seat count
-            seatCount.getTickets().add(newTicket);
-            seatCount.setCurrentCount(seatCount.getCurrentCount() + 1);
-
-            // Update status based on count
-            if (seatCount.getCurrentCount() >= seatCount.getCapacity()) {
-                seatCount.setStatus("Crowded");
-            } else {
-                seatCount.setStatus("Available");
-            }
-
-            return seatCountRepository.save(seatCount);
+            seatCount = seatData.get();
         } else {
-            throw new RuntimeException("Bus not found");
+            // Create a new bus with default values
+            seatCount = new SeatCount();
+            seatCount.setBusNo(busNo);
+            seatCount.setCurrentCount(0);
+            seatCount.setCapacity(7); // Always 50 seats
+            seatCount.setStatus("Normal");
+            seatCount.setTickets(new ArrayList<>());
         }
+    
+        // Create a new ticket
+        Ticket newTicket = new Ticket();
+        newTicket.setTicketId(UUID.randomUUID().toString());
+        newTicket.setBusNo(busNo);
+        newTicket.setSource(source);
+        newTicket.setDestination(destination);
+        newTicket.setIssuedAt(LocalDateTime.now());
+    
+        // Add ticket and update count
+        seatCount.getTickets().add(newTicket);
+        seatCount.setCurrentCount(seatCount.getCurrentCount() + 1);
+    
+        // Dynamically update status
+        if (seatCount.getCurrentCount() >= seatCount.getCapacity()) {
+            seatCount.setStatus("Crowded");
+        } else {
+            seatCount.setStatus("Normal");
+        }
+    
+        return seatCountRepository.save(seatCount);
     }
 
     public SeatCount decreaseSeatCount(String busNo, String ticketId) {
@@ -51,18 +58,18 @@ public class SeatCountService {
 
         if (seatData.isPresent()) {
             SeatCount seatCount = seatData.get();
-            
-            // Remove ticket from list
+
+            // Remove ticket by ID
             seatCount.getTickets().removeIf(ticket -> ticket.getTicketId().equals(ticketId));
-            
-            // Update seat count
-            seatCount.setCurrentCount(seatCount.getCurrentCount() - 1);
+
+            // Decrease count (with safeguard)
+            seatCount.setCurrentCount(Math.max(seatCount.getCurrentCount() - 1, 0));
 
             // Update status
             if (seatCount.getCurrentCount() >= seatCount.getCapacity()) {
                 seatCount.setStatus("Crowded");
             } else {
-                seatCount.setStatus("Available");
+                seatCount.setStatus("normal");
             }
 
             return seatCountRepository.save(seatCount);
@@ -70,5 +77,13 @@ public class SeatCountService {
             throw new RuntimeException("Bus not found");
         }
     }
+    public String getCrowdStatus(String busNo) {
+        Optional<SeatCount> seatData = seatCountRepository.findByBusNo(busNo);
+    
+        if (seatData.isPresent()) {
+            return seatData.get().getStatus(); // Returns "Normal" or "Crowded"
+        } else {
+            throw new RuntimeException("Bus not found");
+        }
+    }
 }
-
