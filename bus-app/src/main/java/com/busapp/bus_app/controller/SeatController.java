@@ -24,4 +24,10 @@ public class SeatController {
     public SeatCount decreaseSeatCount(@RequestParam String busNo, @RequestParam String ticketId) {
         return seatCountService.decreaseSeatCount(busNo, ticketId);
     }
+    @GetMapping("/crowd-status")
+public String getCrowdStatus(@RequestParam String busNo) {
+    return seatCountService.getCrowdStatus(busNo);
 }
+
+}
+

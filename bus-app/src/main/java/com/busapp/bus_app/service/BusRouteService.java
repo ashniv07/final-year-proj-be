@@ -5,7 +5,10 @@ import org.springframework.stereotype.Service;
 import com.busapp.bus_app.model.BusRoute;
 import com.busapp.bus_app.repository.BusRouteRepository;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class BusRouteService {
@@ -18,4 +21,13 @@ public class BusRouteService {
     public Optional<BusRoute> getBusRouteByNumber(String busNo) {
         return repository.findByBusNo(busNo);
     }
+    public List<String> getBusNumbersByStop(String stop) {
+        List<BusRoute> routes = repository.findByStopsContaining(stop);
+        return routes.stream()
+                     .map(BusRoute::getBusNo)
+                     .distinct()
+                     .collect(Collectors.toList());
+    }
+    
+    
 }

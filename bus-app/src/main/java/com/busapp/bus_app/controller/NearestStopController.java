@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 @CrossOrigin(origins = "*")
-
 @RestController
 public class NearestStopController {
 
@@ -14,7 +13,11 @@ public class NearestStopController {
     private NearestStopService nearestStopService;
 
     @GetMapping("/nearest-stop")
-    public Location getNearest(@RequestParam double lat, @RequestParam double lon) {
-        return nearestStopService.getNearestStop(lat, lon);
+    public Location getNearest(
+            @RequestParam String busNo,
+            @RequestParam double lat,
+            @RequestParam double lon
+    ) {
+        return nearestStopService.getNearestStop(busNo, lat, lon);
     }
 }
