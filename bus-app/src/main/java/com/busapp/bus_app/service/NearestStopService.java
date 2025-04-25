@@ -51,4 +51,17 @@ public class NearestStopService {
         double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         return R * c;
     }
+
+    public Location getNearestGeneralStop(double userLat, double userLon) {
+        List<Location> allStops = locationRepo.findAll();
+    
+        return allStops.stream()
+                .min((a, b) -> {
+                    double distA = calculateDistance(userLat, userLon, a.getLat(), a.getLon());
+                    double distB = calculateDistance(userLat, userLon, b.getLat(), b.getLon());
+                    return Double.compare(distA, distB);
+                })
+                .orElse(null); // return null if no stops found
+    }
+    
 }

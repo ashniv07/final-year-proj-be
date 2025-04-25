@@ -20,4 +20,13 @@ public class NearestStopController {
     ) {
         return nearestStopService.getNearestStop(busNo, lat, lon);
     }
+
+    @GetMapping("/nearest-general-stop")
+public Location getNearestGeneralStop(
+        @RequestParam double lat,
+        @RequestParam double lon
+) {
+    return nearestStopService.getNearestGeneralStop(lat, lon);
+}
+
 }

@@ -34,7 +34,7 @@ public class PaymentController {
 
             StandardCheckoutPayRequest standardCheckoutPayRequest = StandardCheckoutPayRequest.builder()
                     .merchantOrderId(merchantOrderId)
-                    .amount(amount * 100)
+                    .amount(amount)
                     .redirectUrl(redirectUrl)
                     .build();
 
